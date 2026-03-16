@@ -1,0 +1,392 @@
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "../styles/animations.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Luxury bioinformatics palette */
+:root {
+  --color-void: #1b1d31;
+  --color-cosmos: #441748;
+  --color-mauve: #903249;
+  --color-rose: #a34054;
+  --color-amber: #e8a678;
+  --color-blush: #e8c1c8;
+  --color-white: #f5f0ff;
+
+  --background: var(--color-void);
+  --foreground: var(--color-white);
+  --card: rgba(68, 23, 72, 0.4);
+  --card-foreground: var(--color-white);
+  --muted: rgba(245, 240, 255, 0.5);
+  --muted-foreground: rgba(245, 240, 255, 0.75);
+  --border: rgba(232, 193, 200, 0.12);
+  --input: rgba(232, 193, 200, 0.15);
+  --ring: var(--color-amber);
+  --primary: var(--color-amber);
+  --primary-foreground: var(--color-void);
+  --radius: 2px;
+
+  --font-display: "Cormorant Garamond", serif;
+  --font-body: "DM Sans", sans-serif;
+  --font-mono: "DM Mono", monospace;
+
+  --mouse-x: 50%;
+  --mouse-y: 50%;
+}
+
+/* Fixed background gradient — never moves */
+.bg-fixed-gradient {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background: linear-gradient(160deg, #1b1d31 0%, #2a1040 40%, #441748 70%, #1b1d31 100%);
+}
+
+/* Scrolling accent: radial spotlight that follows cursor */
+.bg-spotlight {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 800px 600px at var(--mouse-x) var(--mouse-y),
+    rgba(232, 166, 120, 0.07) 0%,
+    transparent 70%
+  );
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  html {
+    @apply scroll-smooth;
+  }
+  body {
+    background: transparent;
+    color: rgba(245, 240, 255, 0.75);
+    font-family: var(--font-body);
+    font-weight: 300;
+    font-size: 1rem;
+    line-height: 1.8;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+  .font-display {
+    font-family: var(--font-display);
+  }
+  .font-mono {
+    font-family: var(--font-mono);
+  }
+  /* Nav link hover: dot expands to line */
+  .link-dot::after {
+    content: "";
+    display: block;
+    width: 0;
+    height: 2px;
+    background: var(--color-amber);
+    margin-top: 4px;
+    transition: width 0.25s ease;
+  }
+  .link-dot:hover::after {
+    width: 24px;
+  }
+  .project-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: repeating-linear-gradient(0deg, transparent, transparent 19px, rgba(255,255,255,0.02) 19px, rgba(255,255,255,0.02) 20px),
+      repeating-linear-gradient(90deg, transparent, transparent 19px, rgba(255,255,255,0.02) 19px, rgba(255,255,255,0.02) 20px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+  }
+  .project-card:hover::before {
+    opacity: 1;
+  }
+  .project-card:hover {
+    background: linear-gradient(145deg, rgba(144,50,73,0.3) 0%, rgba(68,23,72,0.6) 50%, rgba(27,29,49,0.8) 100%);
+  }
+  /* About: profile frame with rotating conic border */
+  .profile-frame {
+    width: 280px;
+    height: 320px;
+    position: relative;
+  }
+  .profile-frame::before {
+    content: "";
+    position: absolute;
+    inset: -3px;
+    background: conic-gradient(from 0deg, #e8a678, #a34054, #441748, #903249, #e8c1c8, #e8a678);
+    clip-path: polygon(15% 0%, 85% 0%, 100% 15%, 100% 85%, 85% 100%, 15% 100%, 0% 85%, 0% 15%);
+    animation: spin 8s linear infinite;
+    z-index: -1;
+  }
+  .profile-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    clip-path: polygon(15% 0%, 85% 0%, 100% 15%, 100% 85%, 85% 100%, 15% 100%, 0% 85%, 0% 15%);
+  }
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    background: rgba(232, 166, 120, 0.08);
+    border: 1px solid rgba(232, 166, 120, 0.25);
+    border-radius: 100px;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    color: var(--color-amber);
+  }
+  .pulse-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #4ade80;
+    box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.4);
+    animation: pulse-ring 2s ease-out infinite;
+  }
+  @keyframes pulse-ring {
+    0%   { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.4); }
+    70%  { box-shadow: 0 0 0 8px rgba(74, 222, 128, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0); }
+  }
+  /* Projects: petri dish container */
+  .petri-dish-container::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 1px solid rgba(232, 166, 120, 0.15);
+    box-shadow: inset 0 0 150px rgba(68, 23, 72, 0.5), inset 0 0 60px rgba(144, 50, 73, 0.2), 0 0 80px rgba(163, 64, 84, 0.08);
+    pointer-events: none;
+  }
+  .petri-dish-container::after {
+    content: "";
+    position: absolute;
+    inset: 12%;
+    border-radius: 50%;
+    border: 1px solid rgba(232, 193, 200, 0.05);
+    pointer-events: none;
+  }
+  /* Real petri dish shell */
+  .petri-outer {
+    width: min(820px, 90vw);
+    height: min(820px, 90vw);
+    margin: 40px auto;
+    position: relative;
+    border-radius: 50%;
+    aspect-ratio: 1;
+    background: radial-gradient(circle at 50% 50%, transparent 72%, rgba(180,165,140,0.08) 74%, rgba(210,195,165,0.18) 78%, rgba(160,145,120,0.12) 82%, rgba(100,90,75,0.2) 86%, rgba(60,50,40,0.35) 90%, rgba(30,25,20,0.5) 94%, rgba(20,15,12,0.7) 100%);
+    box-shadow: 0 0 0 2px rgba(200,185,155,0.08), 0 40px 120px rgba(0,0,0,0.7), 0 10px 40px rgba(0,0,0,0.5), inset 0 2px 8px rgba(255,245,220,0.06);
+  }
+  .petri-inner {
+    position: absolute;
+    top: 9%;
+    left: 9%;
+    right: 9%;
+    bottom: 9%;
+    border-radius: 50%;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 50%,
+      rgba(210, 185, 130, 0.09) 0%,
+      rgba(175, 148, 95, 0.07) 25%,
+      rgba(130, 105, 60, 0.06) 50%,
+      rgba(70, 50, 25, 0.08) 75%,
+      rgba(25, 18, 8, 0.15) 100%
+    );
+  }
+  .petri-inner::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(ellipse 3px 2px at 20% 30%, rgba(220,195,140,0.03) 0%, transparent 100%), radial-gradient(ellipse 2px 3px at 70% 60%, rgba(210,185,130,0.025) 0%, transparent 100%), radial-gradient(ellipse 4px 2px at 45% 80%, rgba(200,175,120,0.02) 0%, transparent 100%);
+    background-size: 80px 80px, 120px 120px, 60px 60px;
+    pointer-events: none;
+  }
+  .petri-inner::after {
+    content: "";
+    position: absolute;
+    top: -15%;
+    left: -10%;
+    width: 55%;
+    height: 45%;
+    background: radial-gradient(ellipse at 40% 35%, rgba(255,250,235,0.055) 0%, rgba(255,248,225,0.025) 40%, transparent 70%);
+    border-radius: 50%;
+    transform: rotate(-20deg);
+    pointer-events: none;
+  }
+  @keyframes territory-pulse {
+    0%, 100% { opacity: 0.1; }
+    50% { opacity: 0.3; }
+  }
+  @keyframes cell-breathe {
+    0%, 100% { transform: scale(1) translate(0, 0); }
+    50% { transform: scale(1.06) translate(1px, -1px); }
+  }
+  @keyframes featured-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(232,166,120,0); }
+    50% { box-shadow: 0 0 0 12px rgba(232,166,120,0.15), 0 0 0 24px rgba(232,166,120,0.05); }
+  }
+  @keyframes lens-active {
+    0%, 100% { box-shadow: 0 4px 12px rgba(232,166,120,0.2); }
+    50% { box-shadow: 0 4px 20px rgba(232,166,120,0.6), 0 0 30px rgba(232,166,120,0.2); }
+  }
+  .animate-lens-active {
+    animation: lens-active 2s ease-in-out infinite;
+  }
+  /* Skills: SVG microscope lens tip glow when slide is active */
+  .lens-tip-svg {
+    transition: all 0.3s ease;
+  }
+  .slide-active .lens-tip-svg {
+    fill: rgba(232,166,120,0.5);
+    stroke: rgba(232,166,120,0.9);
+    filter: drop-shadow(0 0 8px rgba(232,166,120,0.8));
+    animation: lens-glow 2s ease-in-out infinite;
+  }
+  @keyframes lens-glow {
+    0%, 100% { filter: drop-shadow(0 0 6px rgba(232,166,120,0.6)); }
+    50% { filter: drop-shadow(0 0 16px rgba(232,166,120,1)); }
+  }
+  /* Skills: microscope lens tip and condenser */
+  .lens-tip-glow {
+    animation: lens-pulse 2s ease-in-out infinite;
+  }
+  @keyframes lens-pulse {
+    0%, 100% { filter: drop-shadow(0 0 4px rgba(232,166,120,0.6)); }
+    50% { filter: drop-shadow(0 0 14px rgba(232,166,120,1)) drop-shadow(0 0 28px rgba(232,166,120,0.4)); }
+  }
+  .condenser-glow {
+    animation: condenser-flicker 3s ease-in-out infinite;
+  }
+  @keyframes condenser-flicker {
+    0%, 100% { opacity: 0.6; }
+    50% { opacity: 1; }
+  }
+  /* Skills: lens view zoom */
+  @keyframes zoom-in-lens {
+    from { opacity: 0; transform: scale(0.3); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  @keyframes zoom-out-lens {
+    from { opacity: 1; transform: scale(1); }
+    to { opacity: 0; transform: scale(0.3); }
+  }
+  @keyframes blob-in {
+    from { opacity: 0; transform: translate(-50%, -50%) scale(0); }
+    to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  }
+  @keyframes blob-out {
+    from { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    to { opacity: 0; transform: translate(-50%, -50%) scale(0); }
+  }
+  @keyframes pulse-glow {
+    0%, 100% { box-shadow: 0 0 20px rgba(232,166,120,0.3); }
+    50% { box-shadow: 0 0 50px rgba(232,166,120,0.6), 0 0 80px rgba(232,166,120,0.2); }
+  }
+  @keyframes colony-morph-1 {
+    0%, 100% { border-radius: 45% 55% 52% 48% / 48% 52% 48% 52%; }
+    33% { border-radius: 52% 48% 55% 45% / 45% 55% 45% 55%; }
+    66% { border-radius: 48% 52% 45% 55% / 55% 45% 52% 48%; }
+  }
+  @keyframes colony-morph-2 {
+    0%, 100% { border-radius: 55% 45% 48% 52% / 52% 48% 55% 45%; }
+    33% { border-radius: 48% 52% 55% 45% / 45% 55% 48% 52%; }
+    66% { border-radius: 52% 48% 45% 55% / 55% 45% 48% 52%; }
+  }
+  @keyframes colony-morph-3 {
+    0%, 100% { border-radius: 50% 50% 55% 45% / 45% 55% 50% 50%; }
+    33% { border-radius: 45% 55% 50% 50% / 50% 50% 55% 45%; }
+    66% { border-radius: 55% 45% 50% 50% / 50% 50% 45% 55%; }
+  }
+  @keyframes colony-morph-4 {
+    0%, 100% { border-radius: 42% 58% 55% 45% / 48% 52% 48% 52%; }
+    33% { border-radius: 58% 42% 48% 52% / 52% 48% 52% 48%; }
+    66% { border-radius: 48% 52% 58% 42% / 42% 58% 52% 48%; }
+  }
+  @keyframes colony-morph-5 {
+    0%, 100% { border-radius: 52% 48% 42% 58% / 58% 42% 48% 52%; }
+    33% { border-radius: 48% 52% 58% 42% / 42% 58% 52% 48%; }
+    66% { border-radius: 42% 58% 52% 48% / 48% 52% 58% 42%; }
+  }
+  .expression-heatmap::-webkit-scrollbar { width: 4px; height: 4px; }
+  .expression-heatmap::-webkit-scrollbar-track { background: rgba(255,255,255,0.03); }
+  .expression-heatmap::-webkit-scrollbar-thumb { background: rgba(232,166,120,0.3); border-radius: 2px; }
+  /* Contact form: label above input, no overlapping text */
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+  }
+  .field-group label {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(232,166,120,0.7);
+    display: block;
+  }
+  .contact-form .field-group input,
+  .contact-form .field-group textarea {
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid rgba(232,166,120,0.25);
+    padding: 10px 0;
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    color: rgba(245,240,255,0.9);
+    width: 100%;
+    outline: none;
+    transition: border-color 0.2s ease;
+  }
+  .contact-form .field-group input::placeholder,
+  .contact-form .field-group textarea::placeholder {
+    color: rgba(245,240,255,0.25);
+  }
+  .contact-form .field-group input:focus,
+  .contact-form .field-group textarea:focus {
+    border-bottom-color: rgba(232,166,120,0.7);
+  }
+  .contact-form .field-group textarea {
+    min-height: 120px;
+    resize: vertical;
+  }
+  .contact-form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+  }
+  @media (max-width: 639px) {
+    .contact-form-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+}
